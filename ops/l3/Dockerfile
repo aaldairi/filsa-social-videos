@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && install -d /usr/share/postgresql-common/pgdg \
  && curl -fsS https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
- && apt-get update && apt-get install -y --no-install-recommends postgresql-client-17 age awscli jq \
+ && apt-get update && apt-get install -y --no-install-recommends postgresql-client-17 age awscli jq openssl \
  && rm -rf /var/lib/apt/lists/* && useradd -r -m -u 10001 runner
 COPY --chown=root:root entrypoint.sh backup_run.sh probe.sql fingerprint.sql pg17_root_ca.crt /app/
 RUN chmod 0555 /app/*.sh

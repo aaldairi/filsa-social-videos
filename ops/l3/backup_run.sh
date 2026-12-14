@@ -51,16 +51,20 @@ echo "COMMIT;" >&7; exec 7>&- 8<&-; eval "exec ${HW}>&-"; wait "$HOLD_PID" || fa
 mv "$BASE.dump.age.partial" "$BASE.dump.age"; mv "$BASE.manifest.age.partial" "$BASE.manifest.age"
 # 6 off-site upload: ciphertext first, manifest last; each exit code checked
 N="$(basename "$BASE")"
-# With LOCK_DAYS set (runner image): s3api put-object with per-object COMPLIANCE retention and a
-# SHA-256 checksum (Object Lock buckets require an integrity checksum). Without it: plain cp (tests).
+# With LOCK_DAYS set (runner image): s3api put-object with per-object COMPLIANCE retention.
+# S3_ENDPOINT set (Backblaze B2 S3-compatible API): --endpoint-url, Content-MD5 integrity header.
+# S3_ENDPOINT unset (AWS): SHA-256 checksum (AWS Object Lock buckets require one). Without LOCK_DAYS: plain cp (tests).
 upload() { # $1 file  $2 object name
+  local EP=(); [ -n "${S3_ENDPOINT:-}" ] && EP=(--endpoint-url "$S3_ENDPOINT")
   if [ -n "${LOCK_DAYS:-}" ]; then
-    local B="${S3_URI#s3://}"; local BUCKET="${B%%/*}" KEY="${B#*/}/$2"
-    aws s3api put-object --bucket "$BUCKET" --key "$KEY" --body "$1" --checksum-algorithm SHA256 \
+    local B="${S3_URI#s3://}"; local BUCKET="${B%%/*}" KEY="${B#*/}/$2" SUM=()
+    if [ -n "${S3_ENDPOINT:-}" ]; then SUM=(--content-md5 "$(openssl dgst -md5 -binary "$1" | base64)")
+    else SUM=(--checksum-algorithm SHA256); fi
+    aws "${EP[@]}" s3api put-object --bucket "$BUCKET" --key "$KEY" --body "$1" "${SUM[@]}" \
       --object-lock-mode COMPLIANCE \
       --object-lock-retain-until-date "$(date -u -d "+${LOCK_DAYS} days" +%Y-%m-%dT%H:%M:%SZ)" >/dev/null
   else
-    aws s3 cp --only-show-errors "$1" "$S3_URI/$2"
+    aws "${EP[@]}" s3 cp --only-show-errors "$1" "$S3_URI/$2"
   fi
 }
 upload "$BASE.dump.age" "$N.dump.age" || fail "upload ciphertext exit $?"
