@@ -24,6 +24,8 @@ This replaces the AWS parts of L3_PACKAGE_14DEC.md. Everything else stays: runne
 - If T1 or T2 fails for a missing capability, STOP and bring it to the verifier. Never add listFiles, readFiles, deleteFiles or bypassGovernance.
 
 **Restore note:** a large emergency restore may need the USD 0 download cap lifted first (Caps & Alerts). That step is part of the restore procedure.
+The runner key can hide a file (an unversioned delete; locktest T18 = ALLOWED-HIDE). A restore must therefore list VERSIONS with an admin key (list-object-versions), never the latest view, and take the locked version.
+**Restore locale (verifier BK-3, 14 Dec):** a disaster restore goes to a server with the production locale (en_US.utf8, glibc) so text ordering and indexes behave as in production. The Mac rehearsal (macOS locale) is a verification restore only. fingerprint.sql v2 (SET TimeZone='UTC', COLLATE "C" on every hash ORDER BY) makes the check itself locale- and TimeZone-independent.
 
 **Recovery coverage beyond PostgreSQL (safeguard 12, unchanged):** the backup covers the database only. Uploaded receipts and statements stay in Wasabi/Bunny, and Railway variables and secrets are not in it.
 
