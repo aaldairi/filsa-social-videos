@@ -1,0 +1,31 @@
+encrypted workdir: /Volumes/FilsaRestore
+downloaded: 1633300 + 6140 bytes; dump sha256 8ab74bb7af36eafe73130a96a7b8dea59d4a13553ed52eff6da5da10df037add
+env: LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8; pg_restore (PostgreSQL) 17.12 (Homebrew); restore_verify sha256 3adff5e493511a20a8c65a3b0747fae90e0f676ed59da6cc0bae7dd2931be440
+NOTE WORK=/Volumes/FilsaRestore mount=/Volumes/FilsaRestore IMG=/Users/abdullaaldairi/Developer/Filsa/checks/restore-20261214T2125Z.sparseimage
+PASS cipher_sha256
+PASS decrypt_exit
+PASS pg_restore_exit
+PASS filter_exit
+PASS load_exit
+INFO schema_text_identical=no
+PASS table_count_list
+PASS every_table_row_count
+FAIL schema_columns
+PASS schema_constraints
+PASS schema_indexes
+PASS schema_functions
+FAIL schema_triggers
+PASS schema_sequences
+PASS constraints
+PASS constraints_not_valid
+PASS indexes
+PASS migrations
+PASS migrations_unfinished
+PASS ledger_unbalanced_entries
+PASS trial_balance_hash
+PASS source_ledger_balanced
+PASS source_migrations_unfinished
+RESULT FAIL
+verify exit=1
+stderr lines: 2
+restore image destroyed
