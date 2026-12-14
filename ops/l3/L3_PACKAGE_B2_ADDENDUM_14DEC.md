@@ -5,7 +5,7 @@ This replaces the AWS parts of L3_PACKAGE_14DEC.md. Everything else stays: runne
 ## What changes
 | Item | AWS plan | Backblaze B2 |
 |---|---|---|
-| Storage | S3 me-south-1 (Bahrain) | B2 EU Central (Amsterdam). The data leaves Bahrain; the live DB is already in Railway US. |
+| Storage | S3 me-south-1 (Bahrain) | B2 US East (owner choice, card 13:34Z; sign-up showed no region choice). Stored in the United States, outside Bahrain; the live DB is already in Railway US. |
 | Account | Shared AWS account 545408112625 (Benyany) | A new Filsa-only B2 account. The script STOPs if any bucket already exists. |
 | Scripts | aws_provision.sh / aws_locktest.sh | b2_provision.sh / b2_locktest.sh (the AWS scripts are kept but no longer used) |
 | Runner key | IAM user, PutObject + PutObjectRetention on 3 prefixes, retention ≤ 396 days | B2 app key restricted to the bucket and prefix filsa/: writeFiles, writeFileRetentions only |
@@ -28,7 +28,7 @@ This replaces the AWS parts of L3_PACKAGE_14DEC.md. Everything else stays: runne
 **Recovery coverage beyond PostgreSQL (safeguard 12, unchanged):** the backup covers the database only. Uploaded receipts and statements stay in Wasabi/Bunny, and Railway variables and secrets are not in it.
 
 ## Owner steps (web UI, about 5 minutes)
-1. Sign up for B2 Cloud Storage with a Filsa email. Region: EU Central.
+1. Sign up for B2 Cloud Storage. Done 13:32Z; the account is in US East (kept).
 2. Turn on two-step sign-in.
 3. Caps & Alerts: storage, download and transactions at USD 0/day; alert email.
 4. Application Keys: `filsa-setup`, all buckets, read and write, 86400 seconds.
@@ -36,11 +36,11 @@ This replaces the AWS parts of L3_PACKAGE_14DEC.md. Everything else stays: runne
 
 ## Execution (after his new L3a line)
 1. Mac: `brew install b2-tools` (free). Check `b2 version` is ≥ 4.
-2. Mac: `bash b2_provision.sh` → readback (bucket JSON, key list) and an R2 STOP unless the runner key is exactly writeFiles,writeFileRetentions on this bucket with prefix filsa/. No secret is printed.
+2. Mac: `EXPECT_REGION=us-east bash b2_provision.sh` → readback (bucket JSON, key list) and an R2 STOP unless the runner key is exactly writeFiles,writeFileRetentions on this bucket with prefix filsa/. No secret is printed.
 3. Mac: `bash b2_locktest.sh` → 18 checks, `LOCKTEST RESULT PASS`.
 4. Runner repo: commit the changed backup_run.sh + Dockerfile. Cloud repins the Railway service to that sha (staged:false).
 5. Runner variables (staged:false, skipDeploys):
-   - S3_BUCKET, S3_ENDPOINT, AWS_REGION (B2 region, e.g. eu-central-003), AGE_RECIPIENT.
+   - S3_BUCKET, S3_ENDPOINT, AWS_REGION (B2 region from the endpoint, us-east-00N), AGE_RECIPIENT.
    - AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY come from runner-key.json via the Railway CLI on the Mac, with no echo. Then `rm -P` the file.
 6. Owner sets the filsa_backup password as in the package (unchanged). The Mac loads it as PGPASSWORD.
 7. RUN_MODE=probe, one run. Capture the probe. Then RUN_MODE=off.
@@ -49,9 +49,9 @@ This replaces the AWS parts of L3_PACKAGE_14DEC.md. Everything else stays: runne
 
 ## Lines
 **L3a (new, replaces the AWS line):**
-`Go: L3a backup provisioning on Backblaze B2 (EU Central) instead of AWS, as in the B2 addendum to L3_PACKAGE_14DEC.md: create the private bucket with Object Lock, the upload-only runner key, the synthetic lock test, and connect the Railway backup runner with its schedule disabled. Perform one private-network database probe without exporting production data. I accept two residual risks: the runner key can lock its own uploads for longer than policy (safeguard 2 only partly met), and a leaked runner key could fill the free 10 GB with locked junk that blocks backups until a new bucket or account is made.`
+`Go: L3a backup provisioning on Backblaze B2 (US East) instead of AWS, as in the B2 addendum to L3_PACKAGE_14DEC.md: create the private bucket with Object Lock, the upload-only runner key, the synthetic lock test, and connect the Railway backup runner with its schedule disabled. Perform one private-network database probe without exporting production data. I accept two residual risks: the runner key can lock its own uploads for longer than policy (safeguard 2 only partly met), and a leaked runner key could fill the free 10 GB with locked junk that blocks backups until a new bucket or account is made.`
 
 **L3b (not authorized; updated):**
-`Go: L3b first encrypted production backup as in L3_PACKAGE_14DEC.md and its B2 addendum: use Compliance retention per backup (daily copies locked 35 days and monthly copies locked 395 days, which nobody, including me, can shorten or delete, even for a customer deletion request), run one backup that copies all client data off Railway to my Backblaze B2 bucket in EU Central (outside Bahrain) with the schedule still off, restore it on the Mac in an encrypted image and verify it, test the backup success, failure and recovery emails, then delete the restore.`
+`Go: L3b first encrypted production backup as in L3_PACKAGE_14DEC.md and its B2 addendum: use Compliance retention per backup (daily copies locked 35 days and monthly copies locked 395 days, which nobody, including me, can shorten or delete, even for a customer deletion request), run one backup that copies all client data off Railway to my Backblaze B2 bucket in US East (stored in the United States, outside Bahrain) with the schedule still off, restore it on the Mac in an encrypted image and verify it, test the backup success, failure and recovery emails, then delete the restore.`
 
 **L3c (unchanged):** `Go: L3c turn on the daily 02:30 Bahrain backup schedule for filsa-backup-runner.`
