@@ -17,6 +17,14 @@ This replaces the AWS parts of L3_PACKAGE_14DEC.md. Everything else stays: runne
 
 **Known limit (state it, don't hide it):** B2 can't cap how long a write key may lock an object, as the IAM `≤ 396` condition did. The runner key can only lengthen a lock on its own uploads. It can never shorten a lock, delete an object or read anything. The worst case is storage cost, which the USD 0 cap bounds. Safeguard 2 ("cannot extend retention beyond policy") is therefore only PARTLY met. That is a residual risk for the owner to accept.
 
+**Second residual risk:** a leaked runner key could fill the free 10 GB with Compliance-locked junk. Nothing could remove that junk before its lock ends, and the USD 0 cap would then block real backups. The backup failure ping would detect it; recovery = a new bucket or a new account.
+
+**Run rules:**
+- The locktest's 18 checks are fixed before the run (verifier Addendum 43, R1–R3). No test changes after a run without verifier review.
+- If T1 or T2 fails for a missing capability, STOP and bring it to the verifier. Never add listFiles, readFiles, deleteFiles or bypassGovernance.
+
+**Restore note:** a large emergency restore may need the USD 0 download cap lifted first (Caps & Alerts). That step is part of the restore procedure.
+
 **Recovery coverage beyond PostgreSQL (safeguard 12, unchanged):** the backup covers the database only. Uploaded receipts and statements stay in Wasabi/Bunny, and Railway variables and secrets are not in it.
 
 ## Owner steps (web UI, about 5 minutes)
@@ -28,8 +36,8 @@ This replaces the AWS parts of L3_PACKAGE_14DEC.md. Everything else stays: runne
 
 ## Execution (after his new L3a line)
 1. Mac: `brew install b2-tools` (free). Check `b2 version` is ≥ 4.
-2. Mac: `bash b2_provision.sh` → readback (bucket JSON, key list). It prints no secret.
-3. Mac: `bash b2_locktest.sh` → 17 checks, `LOCKTEST RESULT PASS`.
+2. Mac: `bash b2_provision.sh` → readback (bucket JSON, key list) and an R2 STOP unless the runner key is exactly writeFiles,writeFileRetentions on this bucket with prefix filsa/. No secret is printed.
+3. Mac: `bash b2_locktest.sh` → 18 checks, `LOCKTEST RESULT PASS`.
 4. Runner repo: commit the changed backup_run.sh + Dockerfile. Cloud repins the Railway service to that sha (staged:false).
 5. Runner variables (staged:false, skipDeploys):
    - S3_BUCKET, S3_ENDPOINT, AWS_REGION (B2 region, e.g. eu-central-003), AGE_RECIPIENT.
@@ -41,7 +49,7 @@ This replaces the AWS parts of L3_PACKAGE_14DEC.md. Everything else stays: runne
 
 ## Lines
 **L3a (new, replaces the AWS line):**
-`Go: L3a backup provisioning on Backblaze B2 (EU Central) instead of AWS, as in the B2 addendum to L3_PACKAGE_14DEC.md: create the private bucket with Object Lock, the upload-only runner key, the synthetic lock test, and connect the Railway backup runner with its schedule disabled. Perform one private-network database probe without exporting production data.`
+`Go: L3a backup provisioning on Backblaze B2 (EU Central) instead of AWS, as in the B2 addendum to L3_PACKAGE_14DEC.md: create the private bucket with Object Lock, the upload-only runner key, the synthetic lock test, and connect the Railway backup runner with its schedule disabled. Perform one private-network database probe without exporting production data. I accept two residual risks: the runner key can lock its own uploads for longer than policy (safeguard 2 only partly met), and a leaked runner key could fill the free 10 GB with locked junk that blocks backups until a new bucket or account is made.`
 
 **L3b (not authorized; updated):**
 `Go: L3b first encrypted production backup as in L3_PACKAGE_14DEC.md and its B2 addendum: use Compliance retention per backup (daily copies locked 35 days and monthly copies locked 395 days, which nobody, including me, can shorten or delete, even for a customer deletion request), run one backup that copies all client data off Railway to my Backblaze B2 bucket in EU Central (outside Bahrain) with the schedule still off, restore it on the Mac in an encrypted image and verify it, test the backup success, failure and recovery emails, then delete the restore.`

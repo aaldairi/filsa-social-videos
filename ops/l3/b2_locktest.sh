@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Synthetic lock + permission test on Backblaze B2 (replaces aws_locktest.sh). Test bytes only, never client data.
+# Synthetic lock + permission test (tests fixed before the run; no test changes after a run without verifier review) on Backblaze B2 (replaces aws_locktest.sh). Test bytes only, never client data.
 # Runs on the Mac after b2_provision.sh. Uses the S3-compatible API for every data call (aws CLI with
 # --endpoint-url), with the runner key (runner-key.json) and the setup key (b2-setup-key.txt) as "admin".
 # Test objects: filsa/locktest/, locked 1 day (lifecycle removes them after ~3 days). Bash 3.2 compatible.
@@ -51,7 +51,17 @@ denied "T8 runner PUT outside filsa/" runner s3api put-object --bucket "$BUCKET"
 denied "T9 runner shorten governance" runner s3api put-object-retention --bucket "$BUCKET" --key "$GK" --version-id "$GV" --bypass-governance-retention --retention "Mode=GOVERNANCE,RetainUntilDate=$SHORT"
 denied "T10 runner change lifecycle" runner s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --lifecycle-configuration '{"Rules":[{"ID":"x","Status":"Enabled","Filter":{"Prefix":"filsa/"},"Expiration":{"Days":1}}]}'
 denied "T11 runner change lock config" runner s3api put-object-lock-configuration --bucket "$BUCKET" --object-lock-configuration '{"ObjectLockEnabled":"Enabled"}'
-denied "T12 runner list buckets" runner s3api list-buckets
+# T12 (pre-registered, R3): PASS if denied, or if the answer lists exactly this bucket and nothing else (Info).
+if runner s3api list-buckets >"$W/o" 2>"$W/e"; then
+  LB="$(jq -r '[.Buckets[].Name] | join(",")' "$W/o")"
+  [ "$LB" = "$BUCKET" ] && pass "T12 runner list buckets: only $BUCKET visible (Info)" || bad "T12 runner sees other buckets: $LB"
+else pass "T12 runner list buckets denied: $(head -c 160 "$W/e" | tr '\n' ' ')"; fi
+# T18 (R1): delete with no version id (in B2 = hide marker). PASS if denied or the locked version still exists.
+if runner s3api delete-object --bucket "$BUCKET" --key "$CK" >"$W/o" 2>"$W/e"; then
+  exists "$CK" "$CV" && pass "T18 runner unversioned DELETE allowed as hide marker; locked version still exists (recorded: ALLOWED-HIDE)" \
+    || bad "T18 locked version gone after unversioned DELETE"
+else pass "T18 runner unversioned DELETE denied (recorded: DENIED): $(head -c 160 "$W/e" | tr '\n' ' ')"; fi
+echo "Note: NotImplemented on T10/T11 counts only together with the provision R2 key readback."
 echo "== setup key (admin) =="
 if admin s3api get-object --bucket "$BUCKET" --key "$CK" --version-id "$CV" "$W/back.bin" >/dev/null 2>&1 \
   && [ "$(openssl dgst -sha256 "$W/back.bin" | awk '{print $NF}')" = "$SHA" ]; then pass "T13 admin read-back byte-equal"; else bad "T13 admin read-back"; fi
@@ -68,4 +78,4 @@ admin s3api get-object-retention --bucket "$BUCKET" --key "$GK" --version-id "$G
 admin s3api get-object-lock-configuration --bucket "$BUCKET" | jq -c '.ObjectLockConfiguration' || true
 echo "Note: B2 cannot cap the retention length a write key may set (AWS IAM could). The runner key can only lengthen"
 echo "      locks on its own uploads, never shorten or delete; the account's USD 0 daily caps bound any cost."
-[ "$FAILS" = 0 ] && echo "LOCKTEST RESULT PASS (17 checks)" || { echo "LOCKTEST RESULT FAIL ($FAILS)"; exit 1; }
+[ "$FAILS" = 0 ] && echo "LOCKTEST RESULT PASS (18 checks)" || { echo "LOCKTEST RESULT FAIL ($FAILS)"; exit 1; }

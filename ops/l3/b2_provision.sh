@@ -53,6 +53,18 @@ jq -n --arg id "$RID" --arg k "$RKEY" --arg ep "$EP" --arg r "$REGION" \
   '{AccessKeyId:$id, SecretAccessKey:$k, Endpoint:$ep, Region:$r}' > "$D/runner-key.json"
 chmod 600 "$D/runner-key.json"; unset RKEY
 echo "4 runner key id $RID saved to runner-key.json (secret not printed)"
+# R2: STOP unless the runner key is exactly writeFiles,writeFileRetentions on this bucket, prefix filsa/.
+BID="$(b2 bucket get "$BUCKET" | jq -r '.bucketId')"
+API="$(jq -r '.apiUrl' "$W/acct.json")"; AIDN="$(jq -r '.accountId' "$W/acct.json")"
+printf 'Authorization: %s\n' "$(jq -r '.accountAuthToken' "$W/acct.json")" > "$W/h"   # token via header file, not argv
+curl -fsS -H @"$W/h" -d "{\"accountId\":\"$AIDN\",\"maxKeyCount\":100}" "$API/b2api/v2/b2_list_keys" > "$W/keys.json" \
+  || stop "key readback failed"
+KR="$(jq -c --arg id "$RID" '[.keys[] | select(.applicationKeyId==$id)] | .[0] | {keyName, capabilities:(.capabilities|sort), bucketId, namePrefix, expirationTimestamp}' "$W/keys.json")"
+echo "  runner key readback: $KR"
+[ "$(printf '%s' "$KR" | jq -c '.capabilities')" = '["writeFileRetentions","writeFiles"]' ] || stop "runner key capabilities not exactly writeFiles,writeFileRetentions"
+[ "$(printf '%s' "$KR" | jq -r '.bucketId')" = "$BID" ] || stop "runner key not restricted to $BUCKET"
+[ "$(printf '%s' "$KR" | jq -r '.namePrefix')" = "filsa/" ] || stop "runner key prefix is not filsa/"
+echo "  R2 PASS: capabilities exactly writeFiles,writeFileRetentions; bucket $BUCKET ($BID); prefix filsa/"
 echo "== readback =="
 b2 bucket get "$BUCKET" | jq '{bucketName, bucketType, fileLockConfiguration, defaultServerSideEncryption, lifecycleRules}'
 b2 key list --long | grep -E "filsa-backup-runner|filsa-setup" || true
