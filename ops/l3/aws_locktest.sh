@@ -5,7 +5,7 @@
 set -Euo pipefail; umask 077
 REGION=me-south-1; ACCT="$(aws sts get-caller-identity --query Account --output text)"; B="$(cat ~/.filsa-backup/bucket-name)"
 K=~/.filsa-backup/runner-key.json
-runner() { AWS_PROFILE= AWS_ACCESS_KEY_ID="$(jq -r .AccessKey.AccessKeyId $K)" AWS_SECRET_ACCESS_KEY="$(jq -r .AccessKey.SecretAccessKey $K)" AWS_SESSION_TOKEN= aws --region $REGION "$@"; }
+runner() { env -u AWS_PROFILE -u AWS_SESSION_TOKEN AWS_ACCESS_KEY_ID="$(jq -r .AccessKey.AccessKeyId $K)" AWS_SECRET_ACCESS_KEY="$(jq -r .AccessKey.SecretAccessKey $K)" aws --region $REGION "$@"; }
 denied() { local n="$1"; shift; if "$@" >/dev/null 2>"$T/err"; then echo "FAIL $n (allowed)"; RC=1; elif grep -q "AccessDenied" "$T/err"; then echo "PASS $n"; else echo "FAIL $n ($(head -c 120 "$T/err"))"; RC=1; fi; }
 res() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1 (got $2)"; RC=1; fi; }
 RC=0; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT   # synthetic temp files and the throwaway age key never persist

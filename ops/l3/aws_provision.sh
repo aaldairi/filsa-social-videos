@@ -43,7 +43,7 @@ aws iam put-user-policy --user-name filsa-backup-runner --policy-name filsa-back
  \"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"WriteOnly\",\"Effect\":\"Allow\",
  \"Action\":[\"s3:PutObject\",\"s3:PutObjectRetention\"],
  \"Resource\":[\"arn:aws:s3:::$B/filsa/daily/*\",\"arn:aws:s3:::$B/filsa/monthly/*\",\"arn:aws:s3:::$B/filsa/locktest/*\"],
- \"Condition\":{\"NumericLessThanEquals\":{\"s3:object-lock-remaining-retention-days\":\"$(( ${MONTHLY_LOCK_DAYS:-395} + 1 ))\"}}}]}"
+ \"Condition\":{\"NumericLessThanEqualsIfExists\":{\"s3:object-lock-remaining-retention-days\":\"$(( ${MONTHLY_LOCK_DAYS:-395} + 1 ))\"}}}]}"
 aws s3api put-bucket-policy --bucket "$B" --region $REGION --policy "{
  \"Version\":\"2012-10-17\",\"Statement\":[
  {\"Sid\":\"TlsOnly\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$B\",\"arn:aws:s3:::$B/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},

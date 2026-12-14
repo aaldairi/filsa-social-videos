@@ -115,7 +115,7 @@ and the Healthchecks UP email are recorded.
 1. Benyany isolation: only new resources named filsa-backup-*; the scripts never list, read or
    change other buckets, users or budgets; STOP if a same-named resource exists.
 2. Runner storage permissions: identity policy PutObject + PutObjectRetention on the 3 prefixes
-   only, with condition `s3:object-lock-remaining-retention-days ≤ 396`; bucket policy explicitly
+   only, with condition `s3:object-lock-remaining-retention-days ≤ 396` (IfExists: a PUT without lock headers gets the bucket default); bucket policy explicitly
    denies the runner Get/List/Delete/BypassGovernance/PutBucket*/lifecycle/lock config. Live
    tests: GET, LIST, DELETE, PUT outside prefix, retention 500 d, retention extension, lock and
    lifecycle change, bypass delete → all AccessDenied; plus an IAM policy-simulator table.
