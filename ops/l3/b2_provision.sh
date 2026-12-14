@@ -24,7 +24,8 @@ export B2_APPLICATION_KEY_ID B2_APPLICATION_KEY
 # b2 CLI with both env vars set uses in-memory account info: no key on argv, nothing cached on disk.
 b2 account get > "$W/acct.json" || stop "setup key not accepted"   # temp file holds the token; deleted on exit
 EP="$(jq -r '.s3endpoint // .s3ApiUrl // empty' "$W/acct.json")"
-case "$EP" in *eu-central-*) ;; *) stop "account region is not EU Central ($EP)";; esac
+EXPECT_REGION="${EXPECT_REGION:?set EXPECT_REGION to the owner-chosen B2 region prefix, e.g. eu-central or us-east}"
+case "$EP" in *".$EXPECT_REGION-"*) ;; *) stop "account region does not match $EXPECT_REGION ($EP)";; esac
 case "$EP" in https://*) ;; *) EP="https://$EP";; esac
 REGION="$(printf '%s' "$EP" | sed -E 's#https://s3\.([^.]+)\..*#\1#')"
 echo "1 account: id $(jq -r '.accountId' "$W/acct.json"), S3 endpoint $EP, region $REGION"
