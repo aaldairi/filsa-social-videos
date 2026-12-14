@@ -8,11 +8,15 @@ CIPH="$1"; MANAGE="$2"; KEY="$3"; WORK="$4"
 DIR="$(cd "$(dirname "$0")" && pwd)"; PGBIN="${PGBIN:-$(dirname "$(command -v pg_ctl || echo /usr/lib/postgresql/17/bin/pg_ctl)")}"
 PORT="${PORT:-55499}"; RC=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1"; RC=1; fi; }
-# Encrypted = the volume itself (FileVault/APFS encryption) OR the AES-256 disk image it lives in
+# Encrypted = the volume itself (FileVault/APFS encryption) OR the AES-256 disk image $IMG it is MOUNTED from
 # (mac_encrypted_workdir.sh exports IMG; diskutil reports "Encrypted: No" for a volume inside an encrypted image).
-if [ "$(uname)" = Darwin ]; then { diskutil info "$(df "$WORK" | tail -1 | awk '{print $1}')" | grep -Eq 'FileVault: +Yes|Encrypted: +Yes' \
-  || { [ -n "${IMG:-}" ] && hdiutil info | grep -qF "$IMG" && hdiutil isencrypted "$IMG" 2>/dev/null | grep -qi 'encrypted: *YES'; }; } \
-  || { echo "FAIL workdir not on an encrypted volume"; exit 2; }; else echo "NOTE non-macOS test: encryption of $WORK not checked"; fi
+# Binding: WORK's mount point must be a mount point listed under image-path == $IMG in `hdiutil info`.
+img_mounts() { hdiutil info | awk -v img="$1" '/^=+$/{inb=0; next} /^image-path/{p=$0; sub(/^image-path *: */,"",p); inb=(p==img); next} inb{n=split($0,F,"\t"); if (F[n] ~ /^\//) print F[n]}'; }
+if [ "$(uname)" = Darwin ]; then MNT="$(df "$WORK" | tail -1 | awk '{print $NF}')"
+  echo "NOTE WORK=$WORK mount=$MNT IMG=${IMG:-unset}"
+  { diskutil info "$(df "$WORK" | tail -1 | awk '{print $1}')" | grep -Eq 'FileVault: +Yes|Encrypted: +Yes' \
+    || { [ -n "${IMG:-}" ] && img_mounts "$IMG" | grep -qxF "$MNT" && hdiutil isencrypted "$IMG" 2>/dev/null | grep -qi 'encrypted: *YES'; }; } \
+  || { echo "FAIL workdir not on an encrypted volume (or not mounted from IMG)"; exit 2; }; else echo "NOTE non-macOS test: encryption of $WORK not checked"; fi
 m() { awk -F'\t' -v k="$1" '$1==k{print $2"\t"$3}' "$MAN" | head -1; }
 D="$(cd "$WORK" && pwd)/restore-$$"; mkdir -p "$D"; MAN="$D/manifest"; age -d -i "$KEY" -o "$MAN" "$MANAGE" || { echo "FAIL manifest_decrypt"; rm -rf "$D"; exit 1; }
 check cipher_sha256 "$(sha256sum "$CIPH" | cut -c1-64)" "$(awk -F'\t' '$1=="cipher_sha256"{print $2}' "$MAN")"
