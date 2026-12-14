@@ -10,12 +10,13 @@ PORT="${PORT:-55499}"; RC=0
 check() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1"; RC=1; fi; }
 # Encrypted = the volume itself (FileVault/APFS encryption) OR the AES-256 disk image $IMG it is MOUNTED from
 # (mac_encrypted_workdir.sh exports IMG; diskutil reports "Encrypted: No" for a volume inside an encrypted image).
-# Binding: WORK's mount point must be a mount point listed under image-path == $IMG in `hdiutil info`.
-img_mounts() { hdiutil info | awk -v img="$1" '/^=+$/{inb=0; next} /^image-path/{p=$0; sub(/^image-path *: */,"",p); inb=(p==img); next} inb{n=split($0,F,"\t"); if (F[n] ~ /^\//) print F[n]}'; }
+# Binding: WORK's mount point must be listed under image-path == $IMG in `hdiutil info`, and that same block must say
+# image-encrypted : TRUE (hdiutil isencrypted fails while an image is attached).
+img_mounts() { hdiutil info | awk -v img="$1" 'function out(){ if (inb && enc) for (i=1;i<=k;i++) print M[i] } /^=+$/{out(); inb=0; enc=0; k=0; next} /^image-path/{p=$0; sub(/^image-path *: */,"",p); inb=(p==img); next} inb && /^image-encrypted *: *TRUE/{enc=1; next} inb{n=split($0,F,"\t"); if (F[n] ~ /^\//) M[++k]=F[n]} END{out()}'; }
 if [ "$(uname)" = Darwin ]; then MNT="$(df "$WORK" | tail -1 | awk '{print $NF}')"
   echo "NOTE WORK=$WORK mount=$MNT IMG=${IMG:-unset}"
   { diskutil info "$(df "$WORK" | tail -1 | awk '{print $1}')" | grep -Eq 'FileVault: +Yes|Encrypted: +Yes' \
-    || { [ -n "${IMG:-}" ] && img_mounts "$IMG" | grep -qxF "$MNT" && hdiutil isencrypted "$IMG" 2>/dev/null | grep -qi 'encrypted: *YES'; }; } \
+    || { [ -n "${IMG:-}" ] && img_mounts "$IMG" | grep -qxF "$MNT"; }; } \
   || { echo "FAIL workdir not on an encrypted volume (or not mounted from IMG)"; exit 2; }; else echo "NOTE non-macOS test: encryption of $WORK not checked"; fi
 m() { awk -F'\t' -v k="$1" '$1==k{print $2"\t"$3}' "$MAN" | head -1; }
 D="$(cd "$WORK" && pwd)/restore-$$"; mkdir -p "$D"; MAN="$D/manifest"; age -d -i "$KEY" -o "$MAN" "$MANAGE" || { echo "FAIL manifest_decrypt"; rm -rf "$D"; exit 1; }
