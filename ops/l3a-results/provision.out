@@ -1,0 +1,6 @@
+1 account: id ac5ea77929ea, S3 endpoint https://s3.us-east-005.backblazeb2.com, region us-east-005
+  setup key capabilities: bypassGovernance,deleteBuckets,deleteFiles,deleteKeys,listBuckets,listFiles,listKeys,readBucketEncryption,readBucketLifecycleRules,readBucketLogging,readBucketNotifications,readBucketReplications,readBucketRetentions,readBuckets,readFileLegalHolds,readFileRetentions,readFiles,shareFiles,writeBucketEncryption,writeBucketLifecycleRules,writeBucketLogging,writeBucketNotifications,writeBucketReplications,writeBucketRetentions,writeBuckets,writeFileLegalHolds,writeFileRetentions,writeFiles,writeKeys
+2 isolation: 0 existing buckets (fresh account)
+3 bucket filsa-backup-c9d81d8b created (private, Object Lock on, SSE-B2, governance 1 day default)
+4 runner key id 005ac5ea77929ea0000000003 saved to runner-key.json (secret not printed)
+jq: error (at /var/folders/xs/f12k1jtd7fxf_n0k5ltcldhw0000gn/T/tmp.phxxgrfoVS/keys.json:47): null (null) cannot be sorted, as it is not an array

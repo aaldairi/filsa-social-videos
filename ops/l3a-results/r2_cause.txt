@@ -1,0 +1,5 @@
+R2 readback cause (14 Dec 13:50Z): b2_list_keys on API v2 and v3 returns only filsa-setup; the runner key
+(created by b2 CLI 5.0.4 / b2sdk 2.13.6, which uses API v4 and the bucketIds field) is returned only by
+b2api/v4/b2_list_keys. b2_provision.sh called v2, so the select found no record and jq failed on null.
+Not pagination (nextApplicationKeyId null) and not maxKeyCount (1000 gives the same). r2_keys.json = v4 response;
+r2_keys_v2.json = v2 response for comparison. Key IDs only, no secrets.

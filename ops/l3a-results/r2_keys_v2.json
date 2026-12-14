@@ -1,0 +1,47 @@
+{
+  "keys": [
+    {
+      "accountId": "ac5ea77929ea",
+      "applicationKeyId": "005ac5ea77929ea0000000002",
+      "bucketId": null,
+      "capabilities": [
+        "listKeys",
+        "writeKeys",
+        "deleteKeys",
+        "listBuckets",
+        "writeBuckets",
+        "deleteBuckets",
+        "readBuckets",
+        "listFiles",
+        "readFiles",
+        "shareFiles",
+        "writeFiles",
+        "deleteFiles",
+        "readBucketEncryption",
+        "writeBucketEncryption",
+        "readBucketLogging",
+        "writeBucketLogging",
+        "readBucketReplications",
+        "writeBucketReplications",
+        "readBucketNotifications",
+        "writeBucketNotifications",
+        "bypassGovernance",
+        "readBucketRetentions",
+        "writeBucketRetentions",
+        "readFileRetentions",
+        "writeFileRetentions",
+        "readFileLegalHolds",
+        "writeFileLegalHolds",
+        "readBucketLifecycleRules",
+        "writeBucketLifecycleRules"
+      ],
+      "expirationTimestamp": 1797341951664,
+      "keyName": "filsa-setup",
+      "namePrefix": null,
+      "options": [
+        "s3"
+      ]
+    }
+  ],
+  "nextApplicationKeyId": null
+}

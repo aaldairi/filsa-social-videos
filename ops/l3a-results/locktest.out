@@ -1,0 +1,29 @@
+== runner key (upload-only) ==
+PASS T1 runner PUT governance 1 day (4_zba8c15fecac77749a2290e1a_f11673022bda81250_d20261214_m134500_c005_v0501053_t0002_u01797255900034)
+PASS T2 runner PUT compliance 1 day (4_zba8c15fecac77749a2290e1a_f117d18293aa7570d_d20261214_m134501_c005_v0501056_t0055_u01797255901889)
+PASS T3 runner GET denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the GetObject operation: not entitled 
+PASS T4 runner LIST denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: not entitled 
+PASS T5 runner LIST versions denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectVersions operation: not entitled 
+PASS T6 runner DELETE governance version denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation: not entitled 
+PASS T7 runner bypass-DELETE governance version denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation: not entitled 
+FAIL T8 runner PUT outside filsa/ INCONCLUSIVE (failed for another reason):  aws: [ERROR]: Connection was closed before we received a valid response from endpoint URL: "https://s3.us-east-005.backblazeb2.com/filsa-backup-c9d81d8b/other/
+PASS T9 runner shorten governance denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the PutObjectRetention operation: not entitled 
+PASS T10 runner change lifecycle denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the PutBucketLifecycleConfiguration operation: not entitled 
+PASS T11 runner change lock config denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the PutObjectLockConfiguration operation: not entitled 
+PASS T12 runner list buckets denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the ListBuckets operation: not entitled 
+PASS T18 runner unversioned DELETE allowed as hide marker; locked version still exists (recorded: ALLOWED-HIDE)
+Note: NotImplemented on T10/T11 counts only together with the provision R2 key readback.
+== setup key (admin) ==
+PASS T13 admin read-back byte-equal
+PASS T14 admin DELETE compliance refused (object still there): 
+aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation: Access Denied
+PASS T15 admin bypass-DELETE compliance refused
+PASS T16 admin shorten compliance denied:  aws: [ERROR]: An error occurred (AccessDenied) when calling the PutObjectRetention operation: Access Denied 
+PASS T17 admin DELETE governance without bypass refused
+== evidence ==
+{"Mode":"COMPLIANCE","RetainUntilDate":"2026-12-15T13:44:58+00:00"}
+{"Mode":"GOVERNANCE","RetainUntilDate":"2026-12-15T13:44:58+00:00"}
+{"ObjectLockEnabled":"Enabled","Rule":{"DefaultRetention":{"Mode":"GOVERNANCE","Days":1}}}
+Note: B2 cannot cap the retention length a write key may set (AWS IAM could). The runner key can only lengthen
+      locks on its own uploads, never shorten or delete; the account's USD 0 daily caps bound any cost.
+LOCKTEST RESULT FAIL (1)

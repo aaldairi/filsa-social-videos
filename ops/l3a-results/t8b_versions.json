@@ -1,0 +1,44 @@
+{
+    "Versions": [
+        {
+            "ETag": "\"b080d1c9402e761568f03e077d2318ac\"",
+            "Size": 4096,
+            "StorageClass": "STANDARD",
+            "Key": "filsa/locktest/comp-20261214T134458Z.bin",
+            "VersionId": "4_zba8c15fecac77749a2290e1a_f117d18293aa7570d_d20261214_m134501_c005_v0501056_t0055_u01797255901889",
+            "IsLatest": false,
+            "LastModified": "2026-12-14T13:45:01.889000+00:00",
+            "Owner": {
+                "DisplayName": "",
+                "ID": "ac5ea77929ea"
+            }
+        },
+        {
+            "ETag": "\"b080d1c9402e761568f03e077d2318ac\"",
+            "Size": 4096,
+            "StorageClass": "STANDARD",
+            "Key": "filsa/locktest/gov-20261214T134458Z.bin",
+            "VersionId": "4_zba8c15fecac77749a2290e1a_f11673022bda81250_d20261214_m134500_c005_v0501053_t0002_u01797255900034",
+            "IsLatest": true,
+            "LastModified": "2026-12-14T13:45:00.034000+00:00",
+            "Owner": {
+                "DisplayName": "",
+                "ID": "ac5ea77929ea"
+            }
+        }
+    ],
+    "DeleteMarkers": [
+        {
+            "Owner": {
+                "DisplayName": "",
+                "ID": "ac5ea77929ea"
+            },
+            "Key": "filsa/locktest/comp-20261214T134458Z.bin",
+            "VersionId": "4_zba8c15fecac77749a2290e1a_f4202b427cf5ca9c1_d20261214_m134515_c005_v7007000_t0000_u01797255915947",
+            "IsLatest": true,
+            "LastModified": "2026-12-14T13:45:15.947000+00:00"
+        }
+    ],
+    "RequestCharged": null,
+    "Prefix": null
+}

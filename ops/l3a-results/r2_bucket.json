@@ -1,0 +1,48 @@
+{
+    "accountId": "ac5ea77929ea",
+    "bucketId": "ba8c15fecac77749a2290e1a",
+    "bucketInfo": {},
+    "bucketName": "filsa-backup-c9d81d8b",
+    "bucketType": "allPrivate",
+    "corsRules": [],
+    "defaultRetention": {
+        "mode": "governance",
+        "period": {
+            "duration": 1,
+            "unit": "days"
+        }
+    },
+    "defaultServerSideEncryption": {
+        "algorithm": "AES256",
+        "mode": "SSE-B2"
+    },
+    "isFileLockEnabled": true,
+    "lifecycleRules": [
+        {
+            "daysFromHidingToDeleting": 1,
+            "daysFromStartingToCancelingUnfinishedLargeFiles": null,
+            "daysFromUploadingToHiding": 36,
+            "fileNamePrefix": "filsa/daily/"
+        },
+        {
+            "daysFromHidingToDeleting": 1,
+            "daysFromStartingToCancelingUnfinishedLargeFiles": null,
+            "daysFromUploadingToHiding": 2,
+            "fileNamePrefix": "filsa/locktest/"
+        },
+        {
+            "daysFromHidingToDeleting": 1,
+            "daysFromStartingToCancelingUnfinishedLargeFiles": null,
+            "daysFromUploadingToHiding": 396,
+            "fileNamePrefix": "filsa/monthly/"
+        }
+    ],
+    "options": [
+        "s3"
+    ],
+    "replication": {
+        "asReplicationDestination": null,
+        "asReplicationSource": null
+    },
+    "revision": 3
+}

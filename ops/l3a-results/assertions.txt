@@ -1,0 +1,12 @@
+PASS R2a runner key 005ac5ea77929ea0000000003 present (v4 b2_list_keys)
+PASS R2b capabilities sorted == [writeFileRetentions,writeFiles]
+PASS R2c bucketIds == [ba8c15fecac77749a2290e1a]
+PASS R2d namePrefix == filsa/
+PASS R2e runner key has no expiry set (null) and options [s3]
+PASS R2f bucket filsa-backup-c9d81d8b id ba8c15fecac77749a2290e1a, allPrivate
+PASS R2g file lock enabled, default governance 1 day
+PASS R2h SSE-B2 AES256 default encryption
+PASS R2i lifecycle exactly daily/ 36+1, monthly/ 396+1, locktest/ 2+1
+T8b all keys: ["filsa/locktest/comp-20261214T134458Z.bin","filsa/locktest/gov-20261214T134458Z.bin","filsa/locktest/comp-20261214T134458Z.bin"]
+PASS T8b every version/marker key starts with filsa/locktest/
+PASS T8b set exactly gov-20261214T134458Z, comp-20261214T134458Z (version) + comp hide marker
