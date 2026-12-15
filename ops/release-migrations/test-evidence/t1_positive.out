@@ -1,0 +1,33 @@
+NOTICE:  database "filsa_business" does not exist, skipping
+### run 1 positive (PG 17.12)
+Pager usage is off.
+SET
+ step |       db       |   usr    |  transport   |  pg   | migrations | unfinished |                 latest                 | users_rows 
+------+----------------+----------+--------------+-------+------------+------------+----------------------------------------+------------
+ PRE  | filsa_business | postgres | local-socket | 17.12 |         77 |          0 | 20261203110000_ai_spend_platform_daily |          0
+(1 row)
+
+BEGIN
+SET
+SET
+DO
+SET
+CREATE TABLE
+GRANT
+ALTER TABLE
+RESET
+INSERT 0 2
+DO
+COMMIT
+ step  | migrations | unfinished |                                           release_rows                                           |       new_table       | new_table_rows |    owner    | users_rows | device_owner_set 
+-------+------------+------------+--------------------------------------------------------------------------------------------------+-----------------------+----------------+-------------+------------+------------------
+ AFTER |         79 |          0 | 20261210090000_ai_spend_global_daily 2f7c9005, 20261214090000_users_fcm_token_device_id a3528e35 | ai_spend_global_daily |              0 | filsa_owner |          0 |                0
+(1 row)
+
+           result           
+----------------------------
+ RELEASE MIGRATIONS APPLIED
+(1 row)
+
+exit=0
+state: migrations=79 table=ai_spend_global_daily column=1

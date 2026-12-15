@@ -1,0 +1,16 @@
+NOTICE:  database "filsa_business" does not exist, skipping
+### run 3 negative: 76 recorded migrations (PG 17.12)
+Pager usage is off.
+SET
+ step |       db       |   usr    |  transport   |  pg   | migrations | unfinished |                 latest                 | users_rows 
+------+----------------+----------+--------------+-------+------------+------------+----------------------------------------+------------
+ PRE  | filsa_business | postgres | local-socket | 17.12 |         76 |          0 | 20261203110000_ai_spend_platform_daily |          0
+(1 row)
+
+BEGIN
+SET
+SET
+ERROR:  STOP: _prisma_migrations has 76 rows, expected 77
+CONTEXT:  PL/pgSQL function inline_code_block line 19 at RAISE
+exit=3
+state: migrations=76 table=none column=0

@@ -1,0 +1,22 @@
+NOTICE:  database "filsa_business" does not exist, skipping
+### run 4 negative: grant removed, POST must roll back everything (PG 17.12)
+Pager usage is off.
+SET
+ step |       db       |   usr    |  transport   |  pg   | migrations | unfinished |                 latest                 | users_rows 
+------+----------------+----------+--------------+-------+------------+------------+----------------------------------------+------------
+ PRE  | filsa_business | postgres | local-socket | 17.12 |         77 |          0 | 20261203110000_ai_spend_platform_daily |          0
+(1 row)
+
+BEGIN
+SET
+SET
+DO
+SET
+CREATE TABLE
+ALTER TABLE
+RESET
+INSERT 0 2
+ERROR:  STOP: filsa_app lacks SELECT/INSERT/UPDATE on ai_spend_global_daily
+CONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE
+exit=3
+state: migrations=77 table=none column=0
