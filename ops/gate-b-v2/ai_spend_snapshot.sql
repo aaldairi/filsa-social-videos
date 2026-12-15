@@ -8,6 +8,12 @@
 \pset pager off
 BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SET LOCAL statement_timeout = '30s';
+DO $c$ BEGIN
+  IF (SELECT count(*) FROM businesses
+       WHERE coalesce(nullif(legal_info_trade_name,''), legal_info_legal_name) IN ('Gate B iOS','Gate B Android')) > 2 THEN
+    RAISE EXCEPTION 'STOP: more than two businesses named Gate B iOS / Gate B Android';
+  END IF;
+END $c$;
 WITH d AS (SELECT (now() AT TIME ZONE 'Asia/Bahrain')::date AS day,
                   (date_trunc('day', now() AT TIME ZONE 'Asia/Bahrain') AT TIME ZONE 'Asia/Bahrain') AS day_start),
 gb AS (SELECT id, coalesce(nullif(legal_info_trade_name,''), legal_info_legal_name) AS label
