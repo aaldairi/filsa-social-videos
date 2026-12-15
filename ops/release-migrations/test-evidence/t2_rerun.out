@@ -1,5 +1,4 @@
-NOTICE:  database "filsa_business" does not exist, skipping
-### run 2 rerun on the migrated DB: must STOP, nothing changed (PG 17.12)
+### t2 rerun on the migrated DB -> STOP, unchanged
 Pager usage is off.
 SET
  step |       db       |   usr    |  transport   |  pg   | migrations | unfinished |                  latest                  | users_rows 
@@ -11,6 +10,6 @@ BEGIN
 SET
 SET
 ERROR:  STOP: _prisma_migrations has 79 rows, expected 77
-CONTEXT:  PL/pgSQL function inline_code_block line 19 at RAISE
+CONTEXT:  PL/pgSQL function inline_code_block line 20 at RAISE
 exit=3
 state: migrations=79 table=ai_spend_global_daily column=1

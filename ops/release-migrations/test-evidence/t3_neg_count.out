@@ -1,5 +1,4 @@
-NOTICE:  database "filsa_business" does not exist, skipping
-### run 3 negative: 76 recorded migrations (PG 17.12)
+### t3 negative: 76 recorded -> STOP
 Pager usage is off.
 SET
  step |       db       |   usr    |  transport   |  pg   | migrations | unfinished |                 latest                 | users_rows 
@@ -11,6 +10,6 @@ BEGIN
 SET
 SET
 ERROR:  STOP: _prisma_migrations has 76 rows, expected 77
-CONTEXT:  PL/pgSQL function inline_code_block line 19 at RAISE
+CONTEXT:  PL/pgSQL function inline_code_block line 20 at RAISE
 exit=3
 state: migrations=76 table=none column=0

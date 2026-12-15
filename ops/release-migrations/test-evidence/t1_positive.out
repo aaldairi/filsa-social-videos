@@ -1,5 +1,4 @@
-NOTICE:  database "filsa_business" does not exist, skipping
-### run 1 positive (PG 17.12)
+### t1 positive (L2 in place)
 Pager usage is off.
 SET
  step |       db       |   usr    |  transport   |  pg   | migrations | unfinished |                 latest                 | users_rows 
@@ -19,9 +18,9 @@ RESET
 INSERT 0 2
 DO
 COMMIT
- step  | migrations | unfinished |                                           release_rows                                           |       new_table       | new_table_rows |    owner    | users_rows | device_owner_set 
--------+------------+------------+--------------------------------------------------------------------------------------------------+-----------------------+----------------+-------------+------------+------------------
- AFTER |         79 |          0 | 20261210090000_ai_spend_global_daily 2f7c9005, 20261214090000_users_fcm_token_device_id a3528e35 | ai_spend_global_daily |              0 | filsa_owner |          0 |                0
+ step  | migrations | unfinished |                                           release_rows                                           |       new_table       | new_table_rows |    owner    | backup_reads_it | users_rows | device_owner_set 
+-------+------------+------------+--------------------------------------------------------------------------------------------------+-----------------------+----------------+-------------+-----------------+------------+------------------
+ AFTER |         79 |          0 | 20261210090000_ai_spend_global_daily 2f7c9005, 20261214090000_users_fcm_token_device_id a3528e35 | ai_spend_global_daily |              0 | filsa_owner | t               |          0 |                0
 (1 row)
 
            result           

@@ -39,8 +39,9 @@ BEGIN
     RAISE EXCEPTION 'STOP: plain network connection (use the local socket or TLS)';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'filsa_owner')
-     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'filsa_app') THEN
-    RAISE EXCEPTION 'STOP: role filsa_owner or filsa_app missing';
+     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'filsa_app')
+     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'filsa_backup') THEN
+    RAISE EXCEPTION 'STOP: role filsa_owner, filsa_app or filsa_backup missing';
   END IF;
   IF (SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = 'public.users'::regclass) <> 'filsa_owner' THEN
     RAISE EXCEPTION 'STOP: users is not owned by filsa_owner';
@@ -141,6 +142,22 @@ BEGIN
      OR has_table_privilege('filsa_app', 'public.ai_spend_global_daily', 'TRUNCATE') THEN
     RAISE EXCEPTION 'STOP: filsa_app may delete from ai_spend_global_daily';
   END IF;
+  -- R-MIG-1: the nightly backup (pg_dump as filsa_backup) must read the new
+  -- table, through the L2 default privileges for filsa_owner, and never write it.
+  IF NOT has_table_privilege('filsa_backup', 'public.ai_spend_global_daily', 'SELECT') THEN
+    RAISE EXCEPTION 'STOP: filsa_backup cannot read ai_spend_global_daily (L2 default privileges missing)';
+  END IF;
+  IF has_table_privilege('filsa_backup', 'public.ai_spend_global_daily', 'INSERT')
+     OR has_table_privilege('filsa_backup', 'public.ai_spend_global_daily', 'UPDATE')
+     OR has_table_privilege('filsa_backup', 'public.ai_spend_global_daily', 'DELETE')
+     OR has_table_privilege('filsa_backup', 'public.ai_spend_global_daily', 'TRUNCATE') THEN
+    RAISE EXCEPTION 'STOP: filsa_backup may write ai_spend_global_daily';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname = 'public' AND c.relkind IN ('r','p','S')
+                AND NOT has_table_privilege('filsa_backup', c.oid, 'SELECT')) THEN
+    RAISE EXCEPTION 'STOP: filsa_backup cannot read every table and sequence in public';
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
                   WHERE table_schema = 'public' AND table_name = 'users'
                     AND column_name = 'fcm_token_device_id' AND data_type = 'text' AND is_nullable = 'YES'
@@ -168,6 +185,7 @@ SELECT 'AFTER' AS step,
        to_regclass('public.ai_spend_global_daily') AS new_table,
        (SELECT count(*) FROM ai_spend_global_daily) AS new_table_rows,
        (SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = 'public.ai_spend_global_daily'::regclass) AS owner,
+       has_table_privilege('filsa_backup', 'public.ai_spend_global_daily', 'SELECT') AS backup_reads_it,
        (SELECT count(*) FROM users) AS users_rows,
        (SELECT count(*) FROM users WHERE fcm_token_device_id IS NOT NULL) AS device_owner_set;
 SELECT 'RELEASE MIGRATIONS APPLIED' AS result;

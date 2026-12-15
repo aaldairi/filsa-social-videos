@@ -1,0 +1,15 @@
+### t6 negative: no filsa_backup role (before L2) -> guard STOP
+Pager usage is off.
+SET
+ step |       db       |   usr    |  transport   |  pg   | migrations | unfinished |                 latest                 | users_rows 
+------+----------------+----------+--------------+-------+------------+------------+----------------------------------------+------------
+ PRE  | filsa_business | postgres | local-socket | 17.12 |         77 |          0 | 20261203110000_ai_spend_platform_daily |          0
+(1 row)
+
+BEGIN
+SET
+SET
+ERROR:  STOP: role filsa_owner, filsa_app or filsa_backup missing
+CONTEXT:  PL/pgSQL function inline_code_block line 13 at RAISE
+exit=3
+state: migrations=77 table=none column=0

@@ -1,5 +1,4 @@
-NOTICE:  database "filsa_business" does not exist, skipping
-### run 4 negative: grant removed, POST must roll back everything (PG 17.12)
+### t4 negative: filsa_app grant removed -> POST STOP, full rollback
 Pager usage is off.
 SET
  step |       db       |   usr    |  transport   |  pg   | migrations | unfinished |                 latest                 | users_rows 
