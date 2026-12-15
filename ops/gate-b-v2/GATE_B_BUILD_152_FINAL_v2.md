@@ -1,6 +1,6 @@
-# Gate B, final consolidated sheet v2.1: build 1.0.40 (152) on the release backend
+# Gate B, final consolidated sheet v2.2: build 1.0.40 (152) on the release backend
 
-**v2.1, 15 Dec 2026** (v2 d8cfac55 + verifier Addendum 53 conditions), corrected on Abdulla's 15 Dec 12:06Z review (points 1–7): §0 identifiers filled in (5); §1 backup recoverability (4); setup and G7a/G7b/G10 wording (6); new G14d–G14f same-account two-phone push and independent revocation (2); §5 AI spend by matching baseline deltas (1); §8 production POST/GET requests separated from the read-only R1 line (3); new §10 results record (PASS / FAIL / BLOCKED / NOT RUN + evidence) (7). v1 (sha 3cfacf09) stays in the folder unchanged.
+**v2.2, 15 Dec 2026** = v2.1 (d88c9250) + his 15 Dec 12:15Z final corrections 1–6 (§5 item 11 deltas; §11 known limitation + FI-1; first post-release B2 backup moved to §12 closure; G7a server evidence and G16 fallback timing; BLD-1 lock check; D40 stays open). v2.1 = v2 + verifier Addendum 53 conditions; v2 corrected on Abdulla's 15 Dec 12:06Z review (points 1–7): §0 identifiers filled in (5); §1 backup recoverability (4); setup and G7a/G7b/G10 wording (6); new G14d–G14f same-account two-phone push and independent revocation (2); §5 AI spend by matching baseline deltas (1); §8 production POST/GET requests separated from the read-only R1 line (3); new §10 results record (PASS / FAIL / BLOCKED / NOT RUN + evidence) (7). v1 (sha 3cfacf09) stays in the folder unchanged.
 
 14 Dec 2026, prepared by the foundation thread under his 08:38Z "FINAL CANDIDATE
 EXECUTION", point 5. This ONE sheet replaces GATE_B_DEVICE_SHEET.md (build 151)
@@ -44,7 +44,7 @@ Rules for the run:
 | AI configuration | 1 replica; no AI_GLOBAL_* / model overrides (names list API_VARIABLE_NAMES_15DEC.txt 884296b7, verifier A51a); code defaults global USD 10 / 5,000 calls, business USD 5, CFO Voice USD 2 per business, no-business USD 2. There is no AI-limits boot line; the limits are proven by the §5 item 7 deltas | names only |
 | Staged Railway changes | only patch 867c0055 (mayabot-api), untouched | read before and after |
 | Monitoring | needed for line GA only. Until his monitoring line (OPS_ALERT_EMAIL_TO, OPS_APP_PING_URL, OPS_ALERT_DELIVERY_PING_URL, RAILWAY_WEBHOOK_TOKEN) is done, GA and OP-2 are recorded BLOCKED; the device lines may run | deployment list before/after the save |
-| Backups (point 4) | (a) the latest Railway daily of filsa-business-pg17 is under 24 h old before the run; (b) the protected pre-release backup c493232d still exists with expiresAt null (locked); (c) the off-platform B2 nightly logged BACKUP OK in the last 24 h (books gate: 0 unbalanced entries, 0 unfinished migrations); (d) the first B2 nightly after the release (15 Dec 23:30Z) logs BACKUP OK and its manifest lists ai_spend_global_daily (139 tables); (e) recoverability, recorded exactly as proven: B2 backup filsa-20261214T210848Z (77 migrations) was restored on the Mac on 14 Dec; all row counts, ledger and trial-balance checks passed; the script's two schema-hash FAILs were ruled display effects (session TimeZone, collation) and the restore VERIFIED by the verifier (A45e, A46); the Railway point-in-time restore rehearsal passed on 9 Dec (RTO 8–12 min, RPO ~71 s). c493232d itself: EXISTS + LOCKED = PASS; RECOVERABLE = **NOT RUN** (never restored; it predates the 7 Dec migrations, so it is not a like-for-like copy of today's 79-migration database). The release rollback does not need it (code-only rollback; both migrations are additive). A restore of c493232d or of a post-release backup into a NEW isolated service makes a second copy of client data and costs money: only on its own line (B-DRILL, §8). | Railway backup list; runner log; verifier A45e/A46 |
+| Backups (point 4) | (a) the latest Railway daily of filsa-business-pg17 is under 24 h old before the run; (b) the protected pre-release backup c493232d still exists with expiresAt null (locked); (c) the off-platform B2 nightly logged BACKUP OK in the last 24 h (books gate: 0 unbalanced entries, 0 unfinished migrations); (d) moved to §12 release closure (first post-release B2 backup); (e) recoverability, recorded exactly as proven: B2 backup filsa-20261214T210848Z (77 migrations) was restored on the Mac on 14 Dec; all row counts, ledger and trial-balance checks passed; the script's two schema-hash FAILs were ruled display effects (session TimeZone, collation) and the restore VERIFIED by the verifier (A45e, A46); the Railway point-in-time restore rehearsal passed on 9 Dec (RTO 8–12 min, RPO ~71 s). c493232d itself: EXISTS + LOCKED = PASS; RECOVERABLE = **NOT RUN** (never restored; it predates the 7 Dec migrations, so it is not a like-for-like copy of today's 79-migration database). The release rollback does not need it (code-only rollback; both migrations are additive). A restore of c493232d or of a post-release backup into a NEW isolated service makes a second copy of client data and costs money: only on its own line (B-DRILL, §8). | Railway backup list; runner log; verifier A45e/A46 |
 
 ## 2. Your setup (once)
 
@@ -79,7 +79,7 @@ One screenshot per line: `G<n>-ios.png` / `G<n>-android.png`. Today's date for e
 | **G12a** Sara actual vs estimate | Ask: "What was my revenue this month, and what do you expect for the full month?" | **100.000 labelled actual** from the books; any full-month figure labelled an **estimate** with its method; never mixed. |
 | **G12b** Sara bank fees | Ask: "How much did I pay in bank fees?" | **0.000**; no invented fee. |
 | **G7b** understated VAT | New expense 11.000, VAT 10%, Office Supplies, merchant "Gate B Supplier", **paid from: Gate B Bank** (the bank goes 99.000 → 88.000), no receipt (D17a attaches one later); change the VAT amount to **0.500**, Save. **Note the minute.** | **Saved** on purpose (a receipt can mix rates), with a review item "VAT is less than 10%…". Then, after refresh: VAT screen input VAT **0.500**, net due **9.500** ("VAT not claimed" still 1.000); dashboard expenses **21.500**, net profit **78.500**; Gate B Bank **88.000**. |
-| **G16** VAT filing review (VAT-POL) | VAT screen → the quarter's filing checks. While the block shows, press **Mark as filed** once (if the app lets you); **note the minute**. Then open the G7b review item and mark it checked (keep 0.500). Back to the filing checks. Do **not** press Mark as filed again. | Before: a **blocking** check "1 purchase claims less VAT than 10%: review needed"; the Mark as filed attempt is **refused by the server** and nothing is recorded as filed. After: it becomes a **warning** ("…their review was resolved"); no figure in the books changed. Nothing is sent anywhere. The owner-exception path is API-only and is proven by the pg test (not run on production). |
+| **G16** VAT filing review (VAT-POL) | VAT screen → the quarter's filing checks. While the block shows, press **Mark as filed** once (if the app lets you); **note the minute**. If the app does not let you press it, **stop here** and write "G16 blocked in app": the P1 fallback must run before the next step. Then open the G7b review item and mark it checked (keep 0.500). Back to the filing checks. Do **not** press Mark as filed again. | Before: a **blocking** check "1 purchase claims less VAT than 10%: review needed"; the Mark as filed attempt is **refused by the server** and nothing is recorded as filed. After: it becomes a **warning** ("…their review was resolved"); no figure in the books changed. Nothing is sent anywhere. The owner-exception path is API-only and is proven by the pg test (not run on production). |
 | **D17a** receipt attached (signed) | Open the G7b expense, attach a photo of a **made-up** receipt (no real data), Save. Close and reopen it. **Note the minute.** | The image shows in the app (signed link). This writes one synthetic file to production storage (your 9 Dec approval for the receipt-isolation test). |
 | **D17b** unsigned / expired / altered link (Mac) | (no phone step) Claude on the Mac, in your signed-in b.filsa.ai tab, reads that transaction and takes the media link the API returns. | Signed link → **200**. Same link without `token`/`expires` → **403**. The signed link after it expires (16 min later) → **403**. Signed link with one character of the path changed → **403**. |
 | **D17c** cross-business media (second account) | (no phone step) Claude on the Mac, in a b.filsa.ai tab signed in as the **second test account** (you type its SMS code), requests the Gate B iOS transaction and its media through the API. | **403 or 404**, no media link returned, nothing of Gate B shown. (GR above is the invoice link; it does not replace D17.) |
@@ -116,8 +116,8 @@ The total of all journal lines is larger than the net figures (G10 reverses and 
 
 1. **Migrations:** 79 rows (77 before the release), the last two are the release migrations, none failed or rolled back.
 2. **Per Gate B business:** the rows of section 4 and nothing more; the invoice 110.000 paid by 50.000 + 60.000; Gate B Bank with 1234; one `no_receipt` answer; one resolved `vat-partial:<G7b id>` item with who and when; audit events for create, payment, review and the VAT-POL resolution; trial balance equals section 4 and every entry has Dr = Cr.
-3. **G16 VAT-POL on the server:** the HTTP log shows `POST …/vat-filing/filed` at the noted minute → **refused (4xx)** on the deployed sha; `vat_return_filed_through` of that Gate B business unchanged; no filing details row; nothing sent to NBR (Filsa has no NBR transmission). If the app did not allow the press, the server refusal is proven only under the separate production-request line P1 (§8), never under R1.
-3b. **G7a invalid VAT:** HTTP log `POST …/transactions` → **400** at the noted minute on the deployed sha; no row, no journal entry, no audit event of a posting for it.
+3. **G16 VAT-POL on the server:** the HTTP log shows `POST …/vat-filing/filed` at the noted minute → **refused (4xx)** on the deployed sha; `vat_return_filed_through` of that Gate B business unchanged; no filing details row; nothing sent to NBR (Filsa has no NBR transmission). If the app did not allow the press, the server refusal is proven only under the separate production-request line P1 (§8), never under R1. P1 runs only while the filing block is still active: before the G7b review item is resolved, and only after an R1 read immediately before it shows the blocking check still open (the vat-partial item unresolved, vat_return_filed_through unchanged). If the review was already resolved, P1 is not run and G16-server is recorded NOT RUN.
+3b. **G7a invalid VAT (server-side rejection evidence):** HTTP log `POST …/transactions` → **400** at the noted minute on the deployed sha; no row, no journal entry, no audit event of a posting for it. If the app itself prevents sending the request (no POST in the log at that minute), the app's block is recorded as G7a-app PASS, but the server rejection (V3-01/D45) is still unproven: it is proven only under the separate line **P2** (§8), one POST of the same excessive-VAT expense from his signed-in b.filsa.ai tab, expected 400, followed by an R1 read that nothing was saved. Without P2, V3-01/D45 stay PARTIALLY VERIFIED.
 4. **GR:** the altered share-link request → 404 in the HTTP log (filter on the altered token itself; the monitor probe `filsa-monitor-probe-0` 404s every 3 min and must not be counted). **D17:** the stored media key of the synthetic receipt belongs to the Gate B business; the D17b/D17c status codes are recorded with times.
 5. **D55 (G14, G14a, G14b):** `users.fcm_token_device_id` for the owner equals the phone's device id after G1; unchanged after the web sign-out; cleared after the phone sign-out; push send log lines match each step. Names and ids only. **G14d–G14f:** one push address per account by design: fcm_token_device_id = the device that last opened the app (Android, then iPhone in G14d); unchanged by the Android sign-out in G14e; cleared (fcm_token '' and owner NULL) by the holder's sign-out in G14f; after Sign out everywhere from the iPhone it equals the iPhone's device id, and user_devices shows the Android device revoked. The push send log names exactly one device per send.
 6. **D56 / isolation (G15a, G15b, G15c, G14c, GS):** the push send log names only the signed-in account each time.
@@ -130,7 +130,7 @@ The total of all journal lines is larger than the net figures (G10 reverses and 
 8. **Safe retries (V3-16 / V3-17):** in the test window, no document stored as "unreadable" because of an AI 429/503/504 (documents waiting carry the waiting note instead); `email_forwarding` messages in `import_pending` are counted and none older than 3 days without the `import_stalled` review status; no `import_pending` body purged before 30 days. Counts only.
 9. **Demo isolation (GD):** the review demo user belongs only to its demo business.
 10. **Errors:** 0 server errors (5xx) in the test window.
-11. **Final reconciliation:** each Gate B business trial balance = section 4; global AI row = business + platform + voice for the day; the UXUI books untouched by the run (row count and trial-balance hash before = after).
+11. **Final reconciliation:** each Gate B business trial balance = section 4; AI spend = the item 7 result only (matching baseline deltas S0→Sn: Δglobal = Δall-business + Δplatform + Δvoice per window, calls and micro-USD, same Bahrain day; never the day's absolute totals); the UXUI books of record (live business 6a69c6c8…) compared before/after with the same reviewed query file (verifier A54): any change in its entry count or trial-balance hash must be attributed to identified non-test activity in the window (normal live use), otherwise FAIL.
 
 ## 6. Operations (no device step)
 
@@ -141,7 +141,7 @@ The total of all journal lines is larger than the net figures (G10 reverses and 
 | **GL** AI-limit hold | Not forced on production (would need a variable, D53). Proven by pg test whatsapp-ai-limit-hold | CI |
 | **GT** runtime limits | Boot line "Runtime limits: heap … MB, memory … MB, cores …" copied; memory monitor below the heap figure | logs |
 | **GRT** AI-limit retry behaviour | Not forced on production. Evidence: the isolated regression on the exact release sha in CI: `whatsapp-ai-limit-hold`, `ai-spend-global` (40 worst-case calls, two processes), `ai-spend`, `ai-spend-whatsapp-scope`, `email-forwarding` (V3-17 escalation, 30-day keep), `audit-document-check.spec` + `documents.parity` (V3-16 waiting note) | CI run ids on the release sha |
-| **GB** backup | Latest Railway backup < 24 h before the run; backup c493232d still locked; the first B2 nightly after the release (15 Dec 23:30Z) logs BACKUP OK and its manifest lists ai_spend_global_daily and users.fcm_token_device_id (verifier A53) | backup list, runner log |
+| **GB** backup | Latest Railway backup < 24 h before the run; backup c493232d still locked. (The first post-release B2 backup is a §12 closure item, not a device-test precondition.) | backup list |
 
 ## 7. Web (b.filsa.ai, separate, no deploy in this release)
 
@@ -154,6 +154,7 @@ Each line covers only what it names. Read-only database work and production requ
 | Line | Exact words | Covers | Does NOT cover |
 |---|---|---|---|
 | R1 | `Go: read-only production database checks for Gate B` | read-only SQL on filsa-business-pg17 (READ ONLY transactions): §5 items 1–11, R1a, the AI snapshots S0…Sn, backup listing. Type it **before** starting the device lines (S0 must be taken before G12). | any HTTP request to the API, any write, any restore |
+| P2 (only if needed) | `Go: one production POST for Gate B G7a: excessive-VAT expense on Gate B iOS` | one POST /transactions (11.000, VAT 2.000) from his signed-in b.filsa.ai tab, only if the app prevented sending in G7a; expected 400, then an R1 read that nothing was saved | anything else |
 | P1 (only if needed) | `Go: one production POST for Gate B G16: mark-as-filed on Gate B iOS while the block shows` | one POST /vat-filing/filed from his signed-in b.filsa.ai tab, only if the app did not allow the G16 press; expected refusal (4xx), then a read under R1 that nothing was recorded | anything else |
 | W1 | `Go: production GET checks for Gate B D17b and D17c` | the D17b (signed / unsigned / expired / altered media link) and D17c (second account) GET requests from his signed-in tabs | any POST, PUT or DELETE |
 | M1 | the monitoring variables line (FINAL_LOCK section 2, line 5) | GA and OP-2 | — |
@@ -184,7 +185,8 @@ Every mandatory line gets exactly one result: **PASS**, **FAIL**, **BLOCKED** (c
 | G5 invoice | yes | books | | | |
 | GR receipt-link isolation | yes | isolation | | | |
 | G6 payments | yes | books | | | |
-| G7a excessive VAT refused | yes | V3-01, D45 | | | |
+| G7a excessive VAT refused (app) | yes | V3-01, D45 | | | |
+| G7a server rejection: HTTP 400 in log, or P2 if the app blocked sending | yes | V3-01, D45 | | | |
 | G8 dashboard | yes | D13/D14 | | | |
 | G9 VAT screen | yes | VAT | | | |
 | G10 review badge | yes | P4-05 | | | |
@@ -213,5 +215,29 @@ Every mandatory line gets exactly one result: **PASS**, **FAIL**, **BLOCKED** (c
 | GV / GL / GT / GRT | yes | V3-12, V3-16, V3-17 | | | |
 | GB backups | yes | OP-3 | | | |
 | Web §7 | yes | W3 | | | |
+| L-PUSH-1 owner acceptance (§11) | yes | D55 limitation | | | |
+| BLD-1 lock check (§11) | yes (Info) | BLD-1 | | | |
+| D40 historical correction + independent reconciliation | yes | D40 Critical | | | |
+| §12 closure items | yes | OP-3, OP-2, D40, A11 | | | |
 
 OP-2 (alert delivery, GA) still blocks GO even though it no longer blocks the device lines. GO requires every mandatory line PASS (his rule 15: positive evidence for every gate) and the verifier's acceptance. Any FAIL, BLOCKED or NOT RUN on a mandatory line = NO-GO, unless he accepts that line in writing.
+
+## 11. Known limitation for owner acceptance, and future improvement (his correction 2)
+
+**L-PUSH-1, single-device push notifications.** The release stores one push address per account (users.fcm_token + fcm_token_device_id, D55). An account's notifications go to the phone that last opened the app; a second phone on the same account gets none until it is opened again. D55 fixed the defect (one device's sign-out no longer silences another device's push unless that device holds it), but did not add per-device delivery. G14d–G14f prove the behaviour as designed.
+- Status: KNOWN LIMITATION, **requires his written acceptance** before GO. Suggested words: `I accept the single-device push notification limitation (one notifying phone per account) for this release.`
+- Future improvement **FI-1, per-device push tokens** (a device-token table, send to every signed-in device, revoke per device, tests for sign-out, sign-out-everywhere and account switch). Recorded in audit/phase5/final/FUTURE_IMPROVEMENTS.md. **Not implemented during the release freeze**; needs his separate go after the freeze lifts.
+
+**BLD-1, build-time lock difference (his correction 5).** Verified separately; result in execution-15dec/bld1/ (see §0 build note and the evidence register).
+
+**D40 Critical (his correction 6).** D40 stays OPEN / BLOCKED BY OWNER ACTION until the historical accounting correction is completed through the audited app workflow and independently reconciled by the verifier. Gate B does not close it; GO is impossible while it is open.
+
+## 12. Final release closure (after Gate B; not device-test preconditions)
+
+| Item | Required | Evidence |
+|---|---|---|
+| First post-release B2 backup | the 15 Dec 23:30Z (or next) nightly logs BACKUP OK (books gate) and its manifest lists ai_spend_global_daily and users.fcm_token_device_id (verifier A53) | runner log, manifest |
+| L-PUSH-1 | his written acceptance (§11) | his message |
+| D40 / A11 / H3 / V3-14 historical corrections | done in the app on his lines, reconciled by the verifier | verifier addendum |
+| OP-2 alert delivery | M1 line + GA delivered test, or his written acceptance | arrival times |
+| Verifier final verdict | APPROVED / GO only with every mandatory line PASS or accepted in writing | decision file |
